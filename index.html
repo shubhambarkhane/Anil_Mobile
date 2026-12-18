@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR BARKHANE Calculator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#25113d,#164e4a);
+  color: white;
+}
+
+.calc {
+  width: 100%;
+  max-width: 390px;
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 5px 15px rgba(0,0,0,.12);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h2 {
+  margin: 5px;
+  color: #d8b4fe;
+  letter-spacing: 2px;
+}
+
+header p {
+  font-size: 12px;
+  color: #ddd;
+}
+
+#screen {
+  min-height: 105px;
+  background: rgba(16,19,35,.55);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 13px;
+  padding: 12px;
+  margin-bottom: 15px;
+  text-align: right;
+  overflow: hidden;
+}
+
+#expression {
+  min-height: 28px;
+  color: #c4b5fd;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+#result {
+  font-size: clamp(28px,8vw,40px);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+#pad {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+}
+
+button {
+  padding: 17px 4px;
+  min-width: 0;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  background: rgba(255,255,255,.12);
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #695184;
+}
+
+button:active {
+  transform: scale(.95);
+}
+
+.operator {
+  background: #49345e;
+}
+
+.equal {
+  background: #76509b;
+}
+
+.danger {
+  background: #783b4b;
+}
+
+footer {
+  text-align: center;
+  margin-top: 20px;
+  color: #d8b4fe;
+  font-size: 12px;
+}
+
+@media(max-width:350px) {
+  button {
+    font-size: 15px;
+    padding: 13px 2px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calc">
+
+<header>
+<h2>✨ MR BARKHANE </h2>
+<p>SMART CALCULATOR</p>
+</header>
+
+<div id="screen">
+<div id="expression">Ready</div>
+<div id="result">0</div>
+</div>
+
+<div id="pad">
+
+<button class="danger" onclick="clearAll()">AC</button>
+<button class="danger" onclick="backspace()">DEL</button>
+<button class="operator" onclick="percentage()">%</button>
+<button class="operator" onclick="insert('/')">÷</button>
+
+<button onclick="insert('7')">7</button>
+<button onclick="insert('8')">8</button>
+<button onclick="insert('9')">9</button>
+<button class="operator" onclick="insert('*')">×</button>
+
+<button onclick="insert('4')">4</button>
+<button onclick="insert('5')">5</button>
+<button onclick="insert('6')">6</button>
+<button class="operator" onclick="insert('-')">−</button>
+
+<button onclick="insert('1')">1</button>
+<button onclick="insert('2')">2</button>
+<button onclick="insert('3')">3</button>
+<button class="operator" onclick="insert('+')">+</button>
+
+<button onclick="toggleSign()">+/-</button>
+<button onclick="insert('0')">0</button>
+<button onclick="insert('.')">.</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<footer>
+<marquee>✨ Designed by MR BARKHANE ✨</marquee>
+<p>© 2026 MR BARKHANE | All Rights Reserved</p>
+</footer>
+
+</div>
+
+<script>
+const result = document.getElementById("result");
+const expression = document.getElementById("expression");
+
+let expr = "";
+let justCalculated = false;
+
+function display() {
+  expression.textContent = expr || "Ready";
+  result.textContent = expr || "0";
+}
+
+function insert(value) {
+  if (result.textContent === "Error") expr = "";
+
+  if (justCalculated && /^[0-9.]$/.test(value)) {
+    expr = "";
+  }
+
+  justCalculated = false;
+  expr += value;
+  display();
+}
+
+function clearAll() {
+  expr = "";
+  justCalculated = false;
+  display();
+}
+
+function backspace() {
+  expr = expr.slice(0,-1);
+  display();
+}
+
+function percentage() {
+  if (expr) {
+    expr += "/100";
+    display();
+  }
+}
+
+function toggleSign() {
+  if (expr) {
+    expr = "-(" + expr + ")";
+    display();
+  }
+}
+
+function calculate() {
+  if (!expr) return;
+
+  try {
+    if (!/^[0-9+\-*/%.() ]+$/.test(expr)) {
+      throw Error();
+    }
+
+    const answer = Function(
+      '"use strict"; return (' + expr + ')'
+    )();
+
+    if (typeof answer !== "number" ||
+        !Number.isFinite(answer)) {
+      throw Error();
+    }
+
+    const old = expr;
+    expr = String(Number(answer.toPrecision(12)));
+    expression.textContent = old + " =";
+    result.textContent = expr;
+    justCalculated = true;
+
+  } catch {
+    expr = "";
+    expression.textContent = "Invalid Expression";
+    result.textContent = "Error";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (/^[0-9.]$/.test(e.key) ||
+      ["+","-","*","/","(",")","%"].includes(e.key)) {
+    insert(e.key);
+  }
+  else if (e.key === "Enter" || e.key === "=") {
+    calculate();
+  }
+  else if (e.key === "Backspace") {
+    backspace();
+  }
+  else if (e.key === "Escape") {
+    clearAll();
+  }
+});
+</script>
+
+</body>
+</html>
